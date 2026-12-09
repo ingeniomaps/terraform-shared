@@ -44,6 +44,35 @@ resource "google_artifact_registry_repository" "docker" {
     immutable_tags = false # Permitir re-tag (latest se actualiza)
   }
 
+  # Moving tags (production, staging, develop) leave the previous image untagged;
+  # those are the only ones deleted. Keep rules win over the delete rule.
+  cleanup_policy_dry_run = var.registry_cleanup_dry_run
+
+  cleanup_policies {
+    id     = "keep-recent"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 15
+    }
+  }
+
+  cleanup_policies {
+    id     = "keep-tagged"
+    action = "KEEP"
+    condition {
+      tag_state = "TAGGED"
+    }
+  }
+
+  cleanup_policies {
+    id     = "delete-untagged-30d"
+    action = "DELETE"
+    condition {
+      tag_state  = "UNTAGGED"
+      older_than = "2592000s" # 30 days
+    }
+  }
+
   labels = {
     managed_by = "terraform"
     scope      = "global"

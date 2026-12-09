@@ -8,3 +8,6 @@ region        = "us-central1"
 # Artifact Registry — repositorio Docker único para todos los ambientes
 # Todas las imágenes van aquí diferenciadas por tag (my-service:abc1234, my-service:v1.2.0)
 registry_name = "my-registry"
+
+# Limpieza de imágenes sin tag (>30 días). true = sólo registra lo que borraría.
+registry_cleanup_dry_run = true
