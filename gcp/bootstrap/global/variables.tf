@@ -26,3 +26,9 @@ variable "registry_name" {
   type        = string
   default     = null
 }
+
+variable "registry_cleanup_dry_run" {
+  description = "Limpieza del registry en modo prueba: registra lo que borraría sin borrar. false = borra."
+  type        = bool
+  default     = true
+}
