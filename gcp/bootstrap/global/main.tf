@@ -44,8 +44,8 @@ resource "google_artifact_registry_repository" "docker" {
     immutable_tags = false # Permitir re-tag (latest se actualiza)
   }
 
-  # Moving tags (production, staging, develop) leave the previous image untagged;
-  # those are the only ones deleted. Keep rules win over the delete rule.
+  # Moving tags (production, staging, develop) leave the previous image untagged, and that is deleted. A company
+  # whose builds carry a fixed tag per commit declares which tags to keep and which expire. Keep wins over delete.
   cleanup_policy_dry_run = var.registry_cleanup_dry_run
 
   cleanup_policies {
@@ -60,7 +60,21 @@ resource "google_artifact_registry_repository" "docker" {
     id     = "keep-tagged"
     action = "KEEP"
     condition {
-      tag_state = "TAGGED"
+      tag_state    = "TAGGED"
+      tag_prefixes = length(var.registry_keep_tag_prefixes) > 0 ? var.registry_keep_tag_prefixes : null
+    }
+  }
+
+  dynamic "cleanup_policies" {
+    for_each = length(var.registry_expire_tag_prefixes) > 0 ? [1] : []
+    content {
+      id     = "delete-expired-tags"
+      action = "DELETE"
+      condition {
+        tag_state    = "TAGGED"
+        tag_prefixes = var.registry_expire_tag_prefixes
+        older_than   = "${var.registry_expire_days * 86400}s"
+      }
     }
   }
 

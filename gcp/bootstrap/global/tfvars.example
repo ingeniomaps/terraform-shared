@@ -11,3 +11,9 @@ registry_name = "my-registry"
 
 # Limpieza de imágenes sin tag (>30 días). true = sólo registra lo que borraría.
 registry_cleanup_dry_run = true
+
+# Si cada build lleva un tag fijo por commit, guardá las liberadas y dejá vencer el resto. Vacío = guarda todo lo
+# que tiene tag. Ejemplo: registry_keep_tag_prefixes = ["v"], registry_expire_tag_prefixes = ["sha-"].
+registry_keep_tag_prefixes   = []
+registry_expire_tag_prefixes = []
+registry_expire_days         = 90
